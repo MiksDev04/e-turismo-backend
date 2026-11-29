@@ -20,6 +20,7 @@ import visitRecordRoutes from './routes/visit_record.api.js';
 import messageRoutes from './routes/messages.api.js';
 import reportRoutes from './routes/reports.api.js';
 import activityLogsRoutes, { businessRouter as businessActivityLogsRoutes, attractionRouter as attractionActivityLogsRoutes } from './routes/activity_logs.api.js';
+import analyticsRoutes from './routes/analytics.api.js';  
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -83,6 +84,7 @@ app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/attraction/visit-entry', visitEntryRoutes);
 app.use('/api/attraction', visitRecordRoutes);
 app.use('/api/messages', messageRoutes);
+app.use('/api/admin/analytics', analyticsRoutes);  
 
 // ── Error handler (must be last) ──────────────────────────────
 app.use(errorHandler);
