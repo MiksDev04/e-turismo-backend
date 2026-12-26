@@ -1,18 +1,18 @@
 import mysql from 'mysql2/promise';
 
-const isVercel = !!process.env.VERCEL;
+const host = process.env.DB_HOST || 'localhost';
+const useSsl = process.env.DB_SSL === 'true' || (host !== 'localhost' && host !== '127.0.0.1');
 
 export const pool = mysql.createPool({
-  host:               process.env.DB_HOST     || 'localhost',
+  host:               host     || 'localhost',
   port:               parseInt(process.env.DB_PORT) || 3306,
   user:               process.env.DB_USER     || 'root',
   password:           process.env.DB_PASSWORD || '1234',
   database:           process.env.DB_NAME     || 'tourism_db',
   waitForConnections: true,
-  // Serverless: keep pool small — each invocation creates its own pool
-  connectionLimit:    isVercel ? 2 : 10,
-  queueLimit:         isVercel ? 5 : 0,
-  // Abort connection attempt after 30 s (Aiven free-tier may take 15-20 s to wake up from hibernation)
+  connectionLimit:    10,
+  queueLimit:         0,
+  // Abort connection attempt after 30 s (a serverless DB may take 15-20 s to wake up from hibernation)
   connectTimeout:     30000,
   // Return dates as strings to avoid client-side timezone shifting
   dateStrings:        true,
@@ -24,6 +24,7 @@ export const pool = mysql.createPool({
   bigNumberStrings:   false,
   enableKeepAlive:    true,
   keepAliveInitialDelay: 10000,
+  ssl: useSsl ? { minVersion: 'TLSv1.2', rejectUnauthorized: true } : undefined,
 });
 
 // Pin every connection's session time zone to Asia/Manila (UTC+8) so SQL-side

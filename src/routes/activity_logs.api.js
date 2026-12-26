@@ -19,6 +19,9 @@ async function handleFetch(req, res, next, scopeType = 'admin') {
     if (isNaN(page) || page < 1) page = 1;
     if (isNaN(limit) || limit < 1) limit = 20;
     if (limit > 100) limit = 100;
+    // Cap page so offset stays a safe integer for MySQL LIMIT/OFFSET
+    const maxPage = Math.floor(Number.MAX_SAFE_INTEGER / limit);
+    if (page > maxPage) page = maxPage;
 
     const offset = (page - 1) * limit;
 
@@ -72,8 +75,8 @@ async function handleFetch(req, res, next, scopeType = 'admin') {
       dateToFilter,
       dateToFilter,
       ...scopeParams,
-      String(limit),
-      String(offset),
+      limit,
+      offset,
     ];
 
     const countParams = [
@@ -87,8 +90,8 @@ async function handleFetch(req, res, next, scopeType = 'admin') {
     ];
 
     const [[listRows], [countRows]] = await Promise.all([
-      db.pool.execute(listSql, listParams),
-      db.pool.execute(countSql, countParams),
+      db.pool.query(listSql, listParams),
+      db.pool.query(countSql, countParams),
     ]);
 
     res.json({
